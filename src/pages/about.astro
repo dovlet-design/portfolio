@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+
+// Page-specific data lives right here in the frontmatter.
+// It's only used on this page, so it doesn't need its own file (yet).
+// All of it is placeholder content — replace it with your own.
+const experience = [
+	{ role: 'Communication Designer', company: 'Saberin Security', period: '2023 — Now' },
+	{ role: 'Graphic Designer', company: 'In-house', period: '2020 — 2022' },
+];
+
+const skills = ['Web Design', 'Web Development', 'Webflow', 'Figma'];
+---
+
+<BaseLayout title="About — Dovlet" description="About Dovlet: background, experience and skills.">
+	<!-- ============ INTRO: text + portrait side by side ============ -->
+	<section class="section">
+		<div class="container about-intro">
+			<div class="about-text">
+				<p class="text-small eyebrow">About me</p>
+				<h1>Let's make your business shine!</h1>
+				<p class="text-large text-muted">
+					Hi, I'm Dovlet I design and build custom websites for your business
+				</p>
+			</div>
+
+			<div class="about-portrait">
+				<img src="/portrait.avif" alt="Dovlets Portrait" />
+			</div>
+		</div>
+	</section>
+
+	<!-- ============ EXPERIENCE ============ -->
+	<section class="section section-bordered">
+		<div class="container two-col">
+			<h2 class="heading-4">Experience</h2>
+
+			<ul class="experience-list">
+				{experience.map((job) => (
+					<li class="experience-item">
+						<div>
+							<h3 class="heading-6">{job.role}</h3>
+							<p class="text-muted">{job.company}</p>
+						</div>
+						<p class="text-small text-subtle">{job.period}</p>
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+
+	<!-- ============ SKILLS ============ -->
+	<section class="section section-bordered">
+		<div class="container two-col">
+			<h2 class="heading-4">Skills</h2>
+
+			<ul class="skill-list">
+				{skills.map((skill) => <li class="skill text-small">{skill}</li>)}
+			</ul>
+		</div>
+	</section>
+
+	<!-- ============ CTA ============ -->
+	<section class="section section-bordered">
+		<div class="container cta">
+			<h2>Let's work together.</h2>
+			<Button href="/contact">Get in touch</Button>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.eyebrow {
+		color: var(--color-accent);
+		font-weight: var(--weight-semibold);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	/* ---------- Intro: 2 columns on desktop, stacked on mobile ---------- */
+	.about-intro {
+		display: grid;
+		grid-template-columns: 3fr 2fr; /* text gets 3 parts, photo 2 parts */
+		gap: var(--space-16);
+		align-items: center;
+	}
+
+	.about-text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+	}
+
+	.about-portrait img {
+		aspect-ratio: 4 / 5;
+		border-radius: var(--radius-md);
+		object-fit: cover;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* ---------- Shared: heading on the left, content on the right ---------- */
+	.section-bordered {
+		border-top: 1px solid var(--color-border);
+	}
+
+	.two-col {
+		display: grid;
+		grid-template-columns: 1fr 2fr;
+		gap: var(--space-8);
+	}
+
+	/* ---------- Experience ---------- */
+	/* Lists: remove default bullets + indentation */
+	.experience-list,
+	.skill-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.experience-item {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;       /* align the text baselines, not the boxes */
+		gap: var(--space-4);
+		padding-block: var(--space-6);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.experience-item:first-child {
+		padding-top: 0;              /* :first-child = only the first item */
+	}
+
+	/* ---------- Skills: pill tags that wrap ---------- */
+	.skill-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		align-content: flex-start;
+	}
+
+	.skill {
+		padding: var(--space-2) var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-full);
+	}
+
+	/* ---------- CTA ---------- */
+	.cta {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-6);
+	}
+
+	/* ---------- Mobile landscape and below: stack everything ---------- */
+	@media (max-width: 767px) {
+		.about-intro,
+		.two-col {
+			grid-template-columns: 1fr;
+		}
+
+		.about-intro {
+			gap: var(--space-12);
+		}
+	}
+</style>

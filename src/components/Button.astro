@@ -1,0 +1,53 @@
+---
+// Props for the button (= Symbol properties / Webflow component props).
+// variant can ONLY be one of the two listed values — a typo shows an error in the editor.
+interface Props {
+	href: string;
+	variant?: 'primary' | 'secondary';
+}
+
+const { href, variant = 'primary' } = Astro.props;
+---
+
+<!--
+	class:list builds the class attribute from a list:
+	variant="primary" → class="button button-primary"
+	The button's text comes through <slot />.
+-->
+<a href={href} class:list={['button', `button-${variant}`]}>
+	<slot />
+</a>
+
+<style>
+	.button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: var(--space-3) var(--space-6); /* top/bottom  left/right */
+		border: 1px solid transparent;
+		border-radius: var(--radius-full);
+		font-weight: var(--weight-medium);
+		text-decoration: none;
+		transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+	}
+
+	.button-primary {
+		background-color: var(--color-text);
+		color: var(--color-background);
+	}
+
+	.button-primary:hover {
+		background-color: var(--color-accent);
+		color: var(--color-background);
+	}
+
+	.button-secondary {
+		border-color: var(--color-border);
+		color: var(--color-text);
+	}
+
+	.button-secondary:hover {
+		border-color: var(--color-text);
+		color: var(--color-text);
+	}
+</style>

@@ -1,0 +1,236 @@
+---
+// ============ PROJECT DETAIL PAGE (= Webflow CMS Template page) ============
+// The [square brackets] in the file name make this a DYNAMIC route:
+// ONE file that creates MANY pages — /work/nova-banking-app, /work/fieldnote-…, etc.
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import { PortableText } from 'astro-portabletext';
+import { getProjects, urlFor, type Project } from '../../lib/sanity';
+
+// getStaticPaths tells Astro WHICH pages to create.
+// It returns one entry per project:
+//   params → fills in [slug] in the URL
+//   props  → the data that page receives
+// "async" + "await" = wait for Sanity to answer before continuing.
+export async function getStaticPaths() {
+	const projects = await getProjects();
+
+	// Safety check: stop with a clear error if two projects share a slug.
+	// (Sanity warns about duplicates in the Studio, but this is a cheap extra guard.)
+	const seen = new Set<string>();
+	for (const project of projects) {
+		if (seen.has(project.slug)) {
+			throw new Error(`Two projects use the slug "${project.slug}". Every slug must be unique.`);
+		}
+		seen.add(project.slug);
+	}
+
+	return projects.map((project, index) => ({
+		params: { slug: project.slug },
+		props: {
+			project,
+			// The next project in the list (wraps back to the first at the end)
+			next: projects[(index + 1) % projects.length],
+		},
+	}));
+}
+
+interface Props {
+	project: Project;
+	next: Project;
+}
+
+const { project, next } = Astro.props;
+
+// 1600×900 = 16:9, same as the cover frame
+const coverUrl = project.image
+	? urlFor(project.image).width(1600).height(900).fit('crop').url()
+	: null;
+---
+
+<BaseLayout title={`${project.title} — Dovlet`} description={project.summary}>
+	<article>
+		<!-- ============ INTRO ============ -->
+		<header class="section project-intro">
+			<div class="container">
+				<a href="/#work" class="back-link text-small">← All work</a>
+
+				<p class="text-small eyebrow">{project.category}</p>
+				<h1 class="project-title">{project.title}</h1>
+				<p class="text-large text-muted project-summary">{project.summary}</p>
+
+				<!-- A "description list": label + value pairs. The right tag for metadata. -->
+				<dl class="project-meta">
+					{project.client && (
+						<div>
+							<dt class="text-small text-subtle">Client</dt>
+							<dd>{project.client}</dd>
+						</div>
+					)}
+					{project.role && (
+						<div>
+							<dt class="text-small text-subtle">Role</dt>
+							<dd>{project.role}</dd>
+						</div>
+					)}
+					<div>
+						<dt class="text-small text-subtle">Year</dt>
+						<dd>{project.year}</dd>
+					</div>
+				</dl>
+
+				<!-- Your new "Live site URL" field: only shown when it's filled in -->
+				{project.liveUrl && (
+					<div class="project-live">
+						<Button href={project.liveUrl} variant="secondary">Visit live site ↗</Button>
+					</div>
+				)}
+			</div>
+		</header>
+
+		<!-- ============ COVER IMAGE ============ -->
+		<div class="container">
+			<div class="project-cover">
+				{coverUrl ? (
+					<img src={coverUrl} alt={project.image?.alt ?? ''} width="1600" height="900" />
+				) : (
+					<span class="text-small text-subtle">Project cover image</span>
+				)}
+			</div>
+		</div>
+
+		<!-- ============ CASE STUDY TEXT ============ -->
+		{project.body && (
+			<section class="section">
+				<div class="container">
+					<div class="project-body">
+						{/* PortableText turns Sanity's rich text data into HTML:
+						    headings → <h2>/<h3>, bold → <strong>, lists → <ul>, links → <a> */}
+						<PortableText value={project.body} />
+					</div>
+				</div>
+			</section>
+		)}
+	</article>
+
+	<!-- ============ NEXT PROJECT ============ -->
+	<section class="section next-project">
+		<div class="container">
+			<p class="text-small text-subtle">Next project</p>
+			<h2 class="heading-3">{next.title}</h2>
+			<Button href={`/work/${next.slug}/`} variant="secondary">View project →</Button>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	/* ---------- Intro ---------- */
+	.project-intro {
+		padding-bottom: var(--space-12);
+	}
+
+	.back-link {
+		display: inline-block;
+		margin-bottom: var(--space-12);
+		color: var(--color-text-muted);
+		text-decoration: none;
+	}
+
+	.back-link:hover {
+		color: var(--color-text);
+	}
+
+	.eyebrow {
+		margin-bottom: var(--space-4);
+		color: var(--color-accent);
+		font-weight: var(--weight-semibold);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.project-title {
+		max-width: 20ch;
+		margin-bottom: var(--space-6);
+	}
+
+	.project-summary {
+		max-width: 40rem;
+		margin-bottom: var(--space-12);
+	}
+
+	/* Meta: items in a row that wraps */
+	.project-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-8) var(--space-16);
+		margin: 0;
+	}
+
+	.project-meta dd {
+		margin: 0; /* browsers indent <dd> by default */
+		font-weight: var(--weight-medium);
+	}
+
+	/* ---------- Cover ---------- */
+	.project-cover {
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border-radius: var(--radius-md);
+		background-color: var(--color-surface);
+		display: grid;
+		place-items: center;
+	}
+
+	.project-cover img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	/* ---------- Body ---------- */
+	.project-body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+		max-width: 40rem;  /* readable line length */
+	}
+
+	/* Rich text from Sanity.
+	   :global(...) is needed because this HTML is created by the PortableText
+	   component, not written in this file — scoped styles wouldn't reach it. */
+	.project-body :global(h2),
+	.project-body :global(h3),
+	.project-body :global(h4) {
+		margin-top: var(--space-6);
+	}
+
+	.project-body :global(ul),
+	.project-body :global(ol) {
+		margin: 0;
+		padding-left: 1.25em;
+	}
+
+	.project-body :global(blockquote) {
+		margin: 0;
+		padding-left: var(--space-6);
+		border-left: 2px solid var(--color-accent);
+		font-size: var(--text-large-size);
+	}
+
+	.project-live {
+		margin-top: var(--space-8);
+	}
+
+	/* ---------- Next project ---------- */
+	.next-project {
+		border-top: 1px solid var(--color-border);
+	}
+
+	.next-project .container {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start; /* don't stretch the button full width */
+		gap: var(--space-4);
+	}
+</style>

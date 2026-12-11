@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+---
+
+<BaseLayout title="Style guide — Dovlet" description="Typography, colors and components.">
+	<section class="section">
+		<div class="container">
+			<!-- Type specimen: base tag styles (no class) -->
+			<h1>Heading 1 — plain h1 tag</h1>
+			<h2>Heading 2 — plain h2 tag</h2>
+			<h3>Heading 3 — plain h3 tag</h3>
+			<h4>Heading 4 — plain h4 tag</h4>
+			<h5>Heading 5 — plain h5 tag</h5>
+			<h6>Heading 6 — plain h6 tag</h6>
+			<p class="text-large">Large text — paragraph with the text-large class.</p>
+			<p>Body text — a plain paragraph using the body size and line height. <a href="#">This is a link.</a></p>
+			<p class="text-muted">Muted text — for secondary information.</p>
+			<p class="text-small text-subtle">Small subtle text — two classes on one element.</p>
+
+
+			<!-- Components -->
+			<Button href="#">Primary button</Button>
+			<Button href="#" variant="secondary">Secondary button</Button>
+		</div>
+	</section>
+</BaseLayout>

@@ -1,0 +1,90 @@
+---
+// The nav links live in a list of data instead of being typed out in HTML.
+// Add a page here and it appears in the menu — later this can come from Sanity.
+const navLinks = [
+	{ label: 'Work', href: '/#work' },
+	{ label: 'About', href: '/about' },
+	{ label: 'Contact', href: '/contact' },
+	{ label: 'Styleguide', href: '/styleguide'}
+];
+
+// The URL of the page being built right now, e.g. "/about/".
+// We use it to highlight the current page (= Webflow's automatic "Current" state).
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+	<div class="container header-inner">
+		<a href="/" class="logo">Dovlet</a>
+
+		<nav aria-label="Main">
+			<ul class="nav-list">
+				{/* .map() = "for each link in the list, output this HTML" */}
+				{navLinks.map((link) => (
+					<li>
+						{/* aria-current="page" tells screen readers "you are here";
+						    we also use it in CSS to style the active link.
+						    If it's not the current page, the value is undefined and Astro leaves the attribute out. */}
+						<a
+							href={link.href}
+							aria-current={currentPath.startsWith(link.href) ? 'page' : undefined}
+						>
+							{link.label}
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	/* Flexbox = Webflow's "Flex" layout */
+	.header-inner {
+		display: flex;
+		flex-direction: row;
+		align-items: center;            /* vertical: center */
+		justify-content: space-between; /* horizontal: push to edges */
+		gap: var(--space-6);
+		min-height: 4.5rem;             /* 72px */
+	}
+
+	.logo {
+		font-family: var(--font-display);
+		font-size: var(--text-large-size);
+		font-weight: var(--weight-bold);
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	/* A list is the standard way to mark up a menu.
+	   We remove its default bullets and indentation. */
+	.nav-list {
+		display: flex;
+		gap: var(--space-6);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.nav-list a {
+		color: var(--color-text-muted);
+		font-weight: var(--weight-medium);
+		text-decoration: none;
+	}
+
+	.nav-list a:hover {
+		color: var(--color-text);
+	}
+
+	/* Current page — [attribute="value"] selects elements by an attribute */
+	.nav-list a[aria-current='page'] {
+		color: var(--color-text);
+		text-decoration: underline;
+		text-underline-offset: 0.4em;
+	}
+</style>

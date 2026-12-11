@@ -1,0 +1,82 @@
+---
+// Re-use the Project shape from the Sanity file, so card props and data
+// can never get out of sync.
+import { urlFor, type Project } from '../lib/sanity';
+
+type Props = Project;
+
+const { slug, title, category, year, image } = Astro.props;
+
+// Ask Sanity for an 800×600 version (4:3, same as the frame).
+// fit('crop') crops around the hotspot you picked in the Studio.
+const imageUrl = image ? urlFor(image).width(800).height(600).fit('crop').url() : null;
+
+// Build the link from the slug — the same pattern every project page uses.
+// The `backticks` let us insert a value with ${...}.
+const href = `/work/${slug}/`;
+---
+
+<!-- The whole card is one link, so it's clickable anywhere. -->
+<a href={href} class="card">
+	<div class="card-media">
+		{/* Conditional: show the image if there is one, otherwise a placeholder.
+		    "condition ? A : B" means "if condition, A, otherwise B". */}
+		{imageUrl ? (
+			<img src={imageUrl} alt={image?.alt ?? ''} width="800" height="600" loading="lazy" />
+		) : (
+			<span class="card-placeholder text-small text-subtle">Project image</span>
+		)}
+	</div>
+
+	<div class="card-body">
+		<h3 class="heading-5 card-title">{title}</h3>
+		<p class="text-small text-subtle">{category} · {year}</p>
+	</div>
+</a>
+
+<style>
+	.card {
+		display: flex;
+		flex-direction: column;  /* image on top, text below */
+		gap: var(--space-4);
+		color: inherit;          /* don't turn the text link-blue */
+		text-decoration: none;
+	}
+
+	/* Image frame: keeps a fixed 4:3 shape at every width
+	   (like a fixed-ratio frame in Figma). */
+	.card-media {
+		aspect-ratio: 4 / 3;
+		overflow: hidden;        /* clip the image when it zooms on hover */
+		border-radius: var(--radius-md);
+		background-color: var(--color-surface);
+		display: grid;
+		place-items: center;     /* center the placeholder label */
+	}
+
+	.card-media img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;       /* fill the frame, crop the overflow (= Figma "Fill") */
+		transition: transform 0.4s ease;
+	}
+
+	/* Hover on the CARD zooms the IMAGE */
+	.card:hover .card-media img {
+		transform: scale(1.04);
+	}
+
+	.card:hover .card-title {
+		color: var(--color-accent);
+	}
+
+	.card-body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+
+	.card-title {
+		transition: color 0.2s;
+	}
+</style>

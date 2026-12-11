@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Placeholder contact details — replace with your own.
+const email = 'dovlet0atayev@gmail.com';
+
+const socials = [
+	{ label: 'LinkedIn', href: 'https://www.linkedin.com/' },
+	{ label: 'Dribbble', href: 'https://dribbble.com/' },
+	{ label: 'Instagram', href: 'https://www.instagram.com/' },
+];
+---
+
+<BaseLayout title="Contact — Dovlet" description="Get in touch with Dovlet for design projects.">
+	<section class="section">
+		<div class="container contact">
+			<p class="text-small eyebrow">Contact</p>
+			<h1 class="contact-title">Have a project in mind? Let's talk.</h1>
+			<p class="text-large text-muted contact-text">
+				I'm currently available for freelance projects and full-time roles.
+				The fastest way to reach me is by email.
+			</p>
+
+			<!-- mailto: opens the visitor's email app with your address filled in -->
+			<a href={`mailto:${email}`} class="contact-email heading-3">{email}</a>
+
+			<ul class="social-list">
+				{socials.map((social) => (
+					<li>
+						{/* target="_blank" opens in a new tab;
+						    rel="noopener" is the standard safety setting that goes with it */}
+						<a href={social.href} target="_blank" rel="noopener">
+							{social.label} ↗
+						</a>
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.contact {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.eyebrow {
+		margin-bottom: var(--space-4);
+		color: var(--color-accent);
+		font-weight: var(--weight-semibold);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.contact-title {
+		max-width: 16ch;
+		margin-bottom: var(--space-6);
+	}
+
+	.contact-text {
+		max-width: 36rem;
+		margin-bottom: var(--space-12);
+	}
+
+	.contact-email {
+		color: var(--color-text);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.2em;
+		overflow-wrap: anywhere; /* long emails may break onto a new line on small screens */
+		margin-bottom: var(--space-12);
+	}
+
+	.contact-email:hover {
+		color: var(--color-accent);
+	}
+
+	.social-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-6);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.social-list a {
+		color: var(--color-text-muted);
+		font-weight: var(--weight-medium);
+		text-decoration: none;
+	}
+
+	.social-list a:hover {
+		color: var(--color-text);
+	}
+</style>

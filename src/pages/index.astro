@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getProjects } from '../lib/sanity';
+
+// Fetch the projects from Sanity (instead of the old projects.ts file).
+// Frontmatter can "await": the page waits for Sanity's answer before rendering.
+const projects = await getProjects();
+---
+
+<!-- Everything inside <BaseLayout> goes into its <slot /> (inside <main>) -->
+<BaseLayout title="Dovlet — Portfolio">
+	<!-- ============ HERO ============ -->
+	<section class="section hero">
+		<div class="container">
+			<p class="text-small eyebrow">Product designer</p>
+			<h1 class="hero-title">I design clear, useful digital products.</h1>
+			<p class="text-large text-muted hero-text">
+				Placeholder intro — a sentence or two about who you are, what you do,
+				and who you do it for.
+			</p>
+			<div class="hero-actions">
+				<Button href="#work">See my work</Button>
+				<Button href="/contact" variant="secondary">Get in touch</Button>
+			</div>
+		</div>
+	</section>
+
+	<!-- ============ SELECTED WORK ============ -->
+	<!-- id="work" is the target of the "Work" nav link (/#work) -->
+	<section id="work" class="section work">
+		<div class="container">
+			<div class="section-header">
+				<h2>Selected work</h2>
+				<p class="text-muted">A few projects I'm proud of.</p>
+			</div>
+
+			<div class="work-grid">
+				{/* One card per project — like a Webflow Collection List.
+				    {...project} passes every field of the project as a prop. */}
+				{projects.map((project) => (
+					<ProjectCard {...project} />
+				))}
+			</div>
+		</div>
+	</section>
+</BaseLayout>
+
+<!-- Only the hero's own styles are left here — header and button styles moved into their components. -->
+<style>
+	.eyebrow {
+		margin-bottom: var(--space-4);
+		color: var(--color-accent);
+		font-weight: var(--weight-semibold);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.hero-title {
+		max-width: 16ch; /* "ch" = width of one character → ~16 characters per line */
+		margin-bottom: var(--space-6);
+	}
+
+	.hero-text {
+		max-width: 36rem; /* keep paragraphs readable: ~60–75 characters per line */
+		margin-bottom: var(--space-8);
+	}
+
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap; /* buttons drop to a new line if there's no room */
+		gap: var(--space-3);
+	}
+
+	/* ---------- Selected work ---------- */
+	.work {
+		padding-top: 0; /* the hero above already gives enough space */
+	}
+
+	.section-header {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		margin-bottom: var(--space-12);
+	}
+
+	/* CSS Grid = Webflow's Grid layout */
+	.work-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr); /* 2 equal columns */
+		gap: var(--space-12) var(--space-8);   /* row gap  column gap */
+	}
+
+	/* Mobile landscape and below: one column.
+	   (Media queries can't use var(), so the number is written out.) */
+	@media (max-width: 767px) {
+		.work-grid {
+			grid-template-columns: 1fr;
+			gap: var(--space-8);
+		}
+	}
+</style>
