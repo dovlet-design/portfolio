@@ -1,0 +1,45 @@
+---
+// File location = URL: src/pages/contact/success.astro → /contact/success/
+// The contact form's action="/contact/success/" sends visitors here after submitting.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+---
+
+<BaseLayout title="Message sent — Dovlet" description="Thanks for your message.">
+	<section class="section">
+		<div class="container success">
+			<p class="text-small eyebrow">Message sent</p>
+			<h1 class="success-title">Thanks! I'll get back to you soon.</h1>
+			<p class="text-large text-muted success-text">
+				I usually reply within a couple of days. In the meantime, have a look at my work.
+			</p>
+			<Button href="/#work">See my work</Button>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.success {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.eyebrow {
+		margin-bottom: var(--space-4);
+		color: var(--color-accent);
+		font-weight: var(--weight-semibold);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.success-title {
+		max-width: 16ch;
+		margin-bottom: var(--space-6);
+	}
+
+	.success-text {
+		max-width: 36rem;
+		margin-bottom: var(--space-8);
+	}
+</style>

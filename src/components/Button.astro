@@ -1,12 +1,16 @@
 ---
 // Props for the button (= Symbol properties / Webflow component props).
 // variant can ONLY be one of the two listed values — a typo shows an error in the editor.
+// href is now optional (the ?):
+//   with href    → renders a link   <a>      (goes to another page)
+//   without href → renders a button <button> (does something, e.g. submits a form)
 interface Props {
-	href: string;
+	href?: string;
 	variant?: 'primary' | 'secondary';
+	type?: 'button' | 'submit';
 }
 
-const { href, variant = 'primary' } = Astro.props;
+const { href, variant = 'primary', type = 'button' } = Astro.props;
 ---
 
 <!--
@@ -14,9 +18,15 @@ const { href, variant = 'primary' } = Astro.props;
 	variant="primary" → class="button button-primary"
 	The button's text comes through <slot />.
 -->
-<a href={href} class:list={['button', `button-${variant}`]}>
-	<slot />
-</a>
+{href ? (
+	<a href={href} class:list={['button', `button-${variant}`]}>
+		<slot />
+	</a>
+) : (
+	<button type={type} class:list={['button', `button-${variant}`]}>
+		<slot />
+	</button>
+)}
 
 <style>
 	.button {
@@ -26,6 +36,9 @@ const { href, variant = 'primary' } = Astro.props;
 		padding: var(--space-3) var(--space-6); /* top/bottom  left/right */
 		border: 1px solid transparent;
 		border-radius: var(--radius-full);
+		background: none;     /* <button> has a grey default background in browsers */
+		font: inherit;        /* <button> doesn't inherit the page font by default */
+		cursor: pointer;      /* links show a hand cursor on their own; buttons don't */
 		font-weight: var(--weight-medium);
 		text-decoration: none;
 		transition: background-color 0.2s, border-color 0.2s, color 0.2s;

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
 
 // Placeholder contact details — replace with your own.
 const email = 'dovlet0atayev@gmail.com';
@@ -18,8 +19,64 @@ const socials = [
 			<h1 class="contact-title">Have a project in mind? Let's talk.</h1>
 			<p class="text-large text-muted contact-text">
 				I'm currently available for freelance projects and full-time roles.
-				The fastest way to reach me is by email.
+				Send me a message below, or email me directly.
 			</p>
+
+			<!--
+				A Netlify form. While deploying, Netlify scans the finished HTML,
+				finds forms marked data-netlify="true", and stores what visitors send.
+				  name="contact"           → the form's name in the Netlify dashboard
+				  method="POST"            → send the data (not just open a page)
+				  action="/contact/success/" → the page shown after sending
+				  netlify-honeypot         → spam trap (see the hidden field below)
+			-->
+			<form
+				class="contact-form"
+				name="contact"
+				method="POST"
+				action="/contact/success/"
+				data-netlify="true"
+				netlify-honeypot="bot-field"
+			>
+				<!-- Tells Netlify which form this is. Invisible to visitors. -->
+				<input type="hidden" name="form-name" value="contact" />
+
+				<!--
+					Honeypot: hidden from people, but spam bots fill in every field.
+					If this field has a value, Netlify throws the message away.
+				-->
+				<p class="visually-hidden" aria-hidden="true">
+					<label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+				</p>
+
+				<!--
+					Each field = a <label> + an <input>.
+					for="..." and id="..." connect them: clicking the label focuses the field,
+					and screen readers read the label aloud.
+					name="..." is the column name you'll see in Netlify.
+					required → the browser won't send the form if it's empty.
+				-->
+				<div class="field">
+					<label for="name">Name</label>
+					<input id="name" name="name" type="text" autocomplete="name" required />
+				</div>
+
+				<div class="field">
+					<label for="email">Email</label>
+					<!-- type="email" → the browser checks it looks like an email, and phones show an @ keyboard -->
+					<input id="email" name="email" type="email" autocomplete="email" required />
+				</div>
+
+				<div class="field">
+					<label for="message">Message</label>
+					<!-- textarea = multi-line text box -->
+					<textarea id="message" name="message" rows="6" required></textarea>
+				</div>
+
+				<Button type="submit">Send message</Button>
+			</form>
+
+			<p class="text-small text-muted or-email">Prefer email?</p>
 
 			<!-- mailto: opens the visitor's email app with your address filled in -->
 			<a href={`mailto:${email}`} class="contact-email heading-3">{email}</a>
@@ -62,6 +119,70 @@ const socials = [
 	.contact-text {
 		max-width: 36rem;
 		margin-bottom: var(--space-12);
+	}
+
+	/* ---------- Form ---------- */
+	.contact-form {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start; /* keeps the button its natural width */
+		gap: var(--space-6);
+		width: 100%;
+		max-width: 36rem;
+		margin-bottom: var(--space-16);
+	}
+
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		width: 100%;
+	}
+
+	.field label {
+		font-weight: var(--weight-medium);
+	}
+
+	.field input,
+	.field textarea {
+		width: 100%;
+		padding: var(--space-3) var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background-color: var(--color-background);
+		color: var(--color-text);
+		font: inherit; /* form fields don't use the page font by default */
+		transition: border-color 0.2s;
+	}
+
+	.field textarea {
+		resize: vertical; /* visitors can make it taller, but not wider */
+	}
+
+	/* :focus-visible = the field is selected with keyboard or mouse */
+	.field input:focus-visible,
+	.field textarea:focus-visible {
+		border-color: var(--color-accent);
+		outline: 2px solid var(--color-accent);
+		outline-offset: 1px;
+	}
+
+	/*
+		Hides something visually but keeps it in the page.
+		Used for the spam trap. (display: none would also work here,
+		but some bots skip fields hidden that way.)
+	*/
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.or-email {
+		margin-bottom: var(--space-2);
 	}
 
 	.contact-email {
